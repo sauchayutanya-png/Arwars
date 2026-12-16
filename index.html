@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Light Tag AR</title>
+<style>body{font-family:system-ui;background:#101827;color:white;padding:18px}main{max-width:560px;margin:auto}.card{background:#1d2a3d;padding:14px;border-radius:14px;margin:12px 0}input,button{font:inherit;padding:12px;border:0;border-radius:9px;margin:5px 0}input{width:94%}button{background:#75e0c1;font-weight:bold}video{width:100%;border-radius:12px;background:#000}</style></head><body><main><h1>Light Tag AR</h1><p>Opt-in virtual tagging demo. Only play with people who knowingly agree.</p>
+<div class="card"><input id="url" placeholder="wss://your-worker.workers.dev/ws"><input id="name" maxlength="16" placeholder="Nickname"><button id="connect">Connect</button><p id="status">Not connected</p></div>
+<div class="card"><button id="camera">Enable camera preview</button><video id="video" autoplay muted playsinline></video><small>Camera preview stays on this device; it is not streamed.</small></div>
+<div class="card"><p>Health: <b id="health">100</b> · Score: <b id="score">0</b></p><h3>Nearby opted-in players</h3><div id="players">No players yet.</div></div></main>
+<script>
+const $=x=>document.getElementById(x);let ws,watch;
+$("connect").onclick=()=>{
+ const url=$("url").value.trim();if(!url.startsWith("wss://")){$("status").textContent="Enter your wss:// Worker URL";return}
+ if(!navigator.geolocation){$("status").textContent="GPS unavailable";return}
+ ws=new WebSocket(url);$("status").textContent="Connecting…";
+ ws.onopen=()=>{ $("status").textContent="Connected; allow location for nearby matching.";
+ watch=navigator.geolocation.watchPosition(pos=>{if(ws.readyState===1)ws.send(JSON.stringify({type:"update",name:$("name").value||"Player",lat:pos.coords.latitude,lon:pos.coords.longitude}))},()=>$("status").textContent="Location permission needed",{enableHighAccuracy:false,maximumAge:15000,timeout:15000});};
+ ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==="state"){$("health").textContent=d.me.health;$("score").textContent=d.me.score;$("players").replaceChildren();if(!d.players.length)$("players").textContent="No nearby players.";for(const p of d.players){const row=document.createElement("div"),label=document.createElement("span"),b=document.createElement("button");row.className="card";label.textContent=`${p.name} · Health ${p.health} · Score ${p.score} `;b.textContent="Virtual tag";b.onclick=()=>ws.readyState===1&&ws.send(JSON.stringify({type:"tag",target:p.id}));row.append(label,b);$("players").append(row)}}};
+ ws.onclose=()=>{$("status").textContent="Disconnected";if(watch)navigator.geolocation.clearWatch(watch)};ws.onerror=()=>{$("status").textContent="Connection error; check URL"};
+};
+$("camera").onclick=async()=>{try{$("video").srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch{$("status").textContent="Camera permission not granted"}};
+</script></body></html>
