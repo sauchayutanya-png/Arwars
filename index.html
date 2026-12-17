@@ -3,422 +3,224 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#071321">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARWARS</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#071321;color:white;
-  font-family:Arial,system-ui,sans-serif;
-  overflow-x:hidden
-}
-button,input{font:inherit}
-button{
-  border:0;border-radius:12px;padding:12px 17px;
-  background:#63e6c2;color:#071321;font-weight:800
-}
-button:disabled{opacity:.45}
-header{
-  height:62px;background:#101f33;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 16px;border-bottom:2px solid #263c55
-}
-.logo{font-size:25px;font-weight:1000;letter-spacing:2px}
-.logo span{color:#63e6c2}
-main{max-width:1000px;margin:auto;padding:14px}
-.card{
-  background:#14253a;border:1px solid #2c4059;
-  border-radius:18px;padding:16px;margin-bottom:14px
-}
-h2{font-size:19px;margin:0 0 13px}
-input{
-  width:100%;padding:13px;border:0;border-radius:10px;
-  margin:5px 0;background:#eaf1f8;color:#111
-}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.status{color:#63e6c2;margin:10px 0}
-#game{
-  position:relative;background:#000;border-radius:18px;
-  overflow:hidden;min-height:300px
-}
-#cameraVideo{
-  display:block;width:100%;height:62vh;min-height:300px;
-  object-fit:cover;background:#000
-}
-#overlay{
-  position:absolute;inset:0;pointer-events:none
-}
-.topHud{
-  position:absolute;top:12px;left:12px;right:12px;
-  display:flex;justify-content:space-between;gap:8px
-}
-.hud{
-  background:#071321d9;padding:9px 12px;
-  border:1px solid #63e6c2;border-radius:10px;font-weight:bold
-}
-.crosshair{
-  position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%);
-  width:65px;height:65px;border:2px solid #63e6c2;
-  border-radius:50%;opacity:.8
-}
-.crosshair:before,.crosshair:after{
-  content:"";position:absolute;background:#63e6c2
-}
-.crosshair:before{width:2px;height:85px;left:30px;top:-12px}
-.crosshair:after{height:2px;width:85px;top:30px;left:-12px}
-.bottomHud{
-  position:absolute;bottom:12px;left:12px;right:12px;
-  display:flex;justify-content:space-between;align-items:end
-}
-.action{
-  pointer-events:auto;border-radius:50%;
-  width:75px;height:75px;border:2px solid white;
-  background:#0b2038dd;color:white;font-size:13px
-}
-.action.primary{background:#63e6c2;color:#071321;border:0}
-#healthBar{height:13px;background:#33465c;border-radius:20px;overflow:hidden}
-#healthFill{height:100%;width:100%;background:#63e6c2}
-#lootArea{display:flex;gap:10px;flex-wrap:wrap}
-.loot{
-  flex:1;min-width:120px;background:#203954;
-  padding:14px;border-radius:12px;text-align:center
-}
-.player{
-  background:#203954;border-radius:12px;padding:12px;
-  margin:8px 0;display:flex;justify-content:space-between;
-  align-items:center;gap:8px
-}
-#fullscreenBtn{background:#f3c95d}
-#scopeBtn{background:#9ba8ff}
-#tagBtn{background:#63e6c2}
-body.scope #cameraVideo{object-fit:cover}
-body.scope .crosshair{width:110px;height:110px}
-@media(orientation:landscape){
-  main{max-width:none}
-  #game{min-height:260px}
-  #cameraVideo{height:76vh;min-height:260px}
-  .card{padding:12px}
-}
-@media(orientation:portrait){
-  #game{min-height:300px}
-}
+body{margin:0;background:#080d13;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+#game{height:100dvh;width:100%;position:relative;background:radial-gradient(circle at center,#1b3440,#080d13 70%);overflow:hidden}
+#camera{position:absolute;width:100%;height:100%;object-fit:cover;opacity:.35}
+.overlay{position:absolute;inset:0;background:linear-gradient(180deg,#0009,transparent 30%,transparent 70%,#000b);pointer-events:none}
+header{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.logo{font-size:24px;font-weight:1000;letter-spacing:4px;color:#64eaff;text-shadow:0 0 14px #00cfff}
+.panel{background:#07131cdd;border:1px solid #48c8dc66;border-radius:10px;padding:9px 12px}
+.small{font-size:11px;color:#a9c4ce}
+#stats{position:absolute;top:65px;left:12px;z-index:3}
+#players{position:absolute;top:65px;right:12px;width:145px;z-index:3;max-height:35%;overflow:auto}
+#playerList{font-size:12px;margin-top:6px}
+.player{padding:6px 0;border-bottom:1px solid #ffffff22}
+#center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:55px;height:55px;border:1px solid #7beaff88;border-radius:50%;display:grid;place-items:center;color:#8ff5ff;font-size:25px}
+#center:after{content:"";width:5px;height:5px;background:#fff;border-radius:50%;box-shadow:0 0 12px #00eaff}
+#blaster{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:190px;height:135px;z-index:4;filter:drop-shadow(0 0 15px #00cfff)}
+#blaster svg{width:100%;height:100%}
+#fire{position:absolute;right:20px;bottom:35px;width:112px;height:112px;border-radius:50%;border:3px solid #8ff8ff;background:radial-gradient(circle,#167c91,#092c3b 70%);color:white;font-size:20px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 20px #00dfff, inset 0 0 18px #00cfff;z-index:5}
+#fire:active{transform:scale(.92);background:#21a9c3}
+#scope{position:absolute;left:20px;bottom:48px;z-index:5;background:#0a2633;color:#9af5ff;border:1px solid #58d9ee;border-radius:10px;padding:14px}
+#collect{position:absolute;left:20px;bottom:105px;z-index:5;background:#102c23;color:#8cffbd;border:1px solid #5be69a;border-radius:10px;padding:10px}
+#message{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-weight:bold;color:#9afaff;text-shadow:0 0 15px #00eaff;z-index:6;opacity:0;transition:opacity .2s;white-space:nowrap}
+#connectBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;width:min(340px,90%);background:#091720f5;border:1px solid #48d7ee;border-radius:16px;padding:20px;text-align:center;box-shadow:0 0 35px #00bcd455}
+input{width:100%;padding:12px;margin:7px 0;background:#10232d;color:white;border:1px solid #3e8190;border-radius:8px}
+.action{padding:12px 18px;border:0;border-radius:8px;background:#16a6bd;color:white;font-weight:bold;margin:5px}
+#status{font-size:12px;color:#a4d5df;margin:8px}
+#pulse{position:absolute;left:50%;top:48%;width:20px;height:20px;border:4px solid #76f8ff;border-radius:50%;transform:translate(-50%,-50%);opacity:0;z-index:4;pointer-events:none}
+#pulse.active{animation:pulse .65s ease-out}
+@keyframes pulse{0%{width:20px;height:20px;opacity:1;box-shadow:0 0 20px #00eaff}100%{width:85vw;height:85vw;opacity:0;box-shadow:0 0 50px #00eaff}}
+#bottomInfo{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#8baab3;z-index:3;white-space:nowrap}
+@media(orientation:portrait){#blaster{bottom:95px;width:160px}#fire{width:95px;height:95px;right:13px}#players{width:125px}}
 </style>
 </head>
-
 <body>
-<header>
-  <div class="logo">AR<span>WARS</span></div>
-  <button id="fullscreenBtn">FULLSCREEN</button>
-</header>
+<div id="game">
+  <video id="camera" autoplay muted playsinline></video>
+  <div class="overlay"></div>
 
-<main>
+  <header>
+    <div class="logo">ARWARS</div>
+    <div class="panel small" id="connection">OFFLINE</div>
+  </header>
 
-<section class="card">
-  <h2>PLAYER CONNECTION</h2>
-  <input id="wsurl" value="wss://arwars.saic9144.workers.dev/ws"
-         aria-label="WebSocket URL">
-  <input id="nickname" maxlength="16" placeholder="Enter nickname">
-  <div class="row">
-    <button id="connectBtn">CONNECT</button>
-    <button id="disconnectBtn" disabled>DISCONNECT</button>
-  </div>
-  <div class="status" id="status">Not connected</div>
-</section>
-
-<section class="card">
-  <h2>ARWARS · GAME ARENA</h2>
-
-  <div id="game">
-    <video id="cameraVideo" autoplay muted playsinline></video>
-
-    <div id="overlay">
-      <div class="topHud">
-        <div class="hud">HEALTH: <span id="health">100</span></div>
-        <div class="hud">SCORE: <span id="score">0</span></div>
-      </div>
-
-      <div class="crosshair"></div>
-
-      <div class="bottomHud">
-        <button class="action" id="scopeBtn">SCOPE VIEW</button>
-        <button class="action primary" id="tagBtn">VIRTUAL<br>TAG</button>
-      </div>
-    </div>
+  <div id="stats" class="panel">
+    <div class="small">PLAYER STATUS</div>
+    <div>HEALTH: <b id="health">100</b></div>
+    <div>SCORE: <b id="score">0</b></div>
+    <div class="small" id="energy">ENERGY: 100%</div>
   </div>
 
-  <div class="row" style="margin-top:12px">
-    <button id="cameraBtn">ENABLE CAMERA</button>
-    <button id="stopCameraBtn">STOP CAMERA</button>
-    <button id="landscapeBtn">LANDSCAPE</button>
+  <div id="players" class="panel">
+    <b>PLAYERS ONLINE</b>
+    <div id="playerList">No players connected</div>
   </div>
-  <p class="status" id="cameraStatus">
-    Camera is off. Enable it to see the preview.
-  </p>
-  <small>Camera preview stays on this device. It is not streamed.</small>
-</section>
 
-<section class="card">
-  <h2>HEALTH</h2>
-  <div id="healthBar"><div id="healthFill"></div></div>
-  <p>Energy: <b id="energy">0</b></p>
-  <p>Virtual tag charges: <b id="charges">3</b></p>
-</section>
+  <div id="center">+</div>
+  <div id="pulse"></div>
+  <div id="message">ENERGY PULSE!</div>
 
-<section class="card">
-  <h2>COLLECTIBLE ENERGY DROPS</h2>
-  <p>Collect the energy drops to increase your energy.</p>
-  <div id="lootArea">
-    <div class="loot">
-      <div style="font-size:30px">🔋</div>
-      <b>Energy Cell</b>
-      <p>+20 Energy</p>
-      <button class="collectBtn" data-energy="20">COLLECT</button>
-    </div>
-    <div class="loot">
-      <div style="font-size:30px">💠</div>
-      <b>Power Crystal</b>
-      <p>+40 Energy</p>
-      <button class="collectBtn" data-energy="40">COLLECT</button>
-    </div>
+  <div id="blaster">
+    <svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="metal" x2="1" y2="1">
+          <stop stop-color="#b5faff"/>
+          <stop offset=".4" stop-color="#276879"/>
+          <stop offset="1" stop-color="#101b2a"/>
+        </linearGradient>
+        <linearGradient id="glow">
+          <stop stop-color="#d8ffff"/>
+          <stop offset="1" stop-color="#00bce8"/>
+        </linearGradient>
+      </defs>
+      <path d="M65 42 L180 42 L210 55 L210 82 L180 92 L65 92 Z" fill="url(#metal)" stroke="#8df5ff" stroke-width="3"/>
+      <path d="M85 48 L170 48 L170 57 L85 57 Z" fill="#071923"/>
+      <path d="M95 93 L145 93 L158 145 L108 145 Z" fill="#172b3b" stroke="#60eaff" stroke-width="3"/>
+      <path d="M105 100 L140 100 L145 130 L113 130 Z" fill="#087a91"/>
+      <path d="M180 51 L210 58 L210 78 L180 85 Z" fill="#071b27" stroke="#76f4ff" stroke-width="2"/>
+      <circle cx="195" cy="68" r="8" fill="url(#glow)"/>
+      <path d="M65 50 L25 58 L25 82 L65 90 Z" fill="#203b4d" stroke="#65eaff" stroke-width="3"/>
+      <path d="M35 62 L58 62 L58 78 L35 78 Z" fill="#00d9ff"/>
+      <path d="M80 42 L80 30 L155 30 L155 42" fill="#1b3344" stroke="#6cefff" stroke-width="2"/>
+      <circle cx="117" cy="36" r="5" fill="#80ffff"/>
+    </svg>
   </div>
-  <p id="lootStatus" class="status">Drops available.</p>
-</section>
 
-<section class="card">
-  <h2>NEARBY PLAYERS</h2>
-  <div id="players">Connect to find opted-in players.</div>
-</section>
+  <button id="scope">SCOPE</button>
+  <button id="collect">+ COLLECT</button>
+  <button id="fire">FIRE</button>
+  <div id="bottomInfo">ARCADE MODE • CAMERA STAYS ON YOUR DEVICE</div>
 
-</main>
+  <div id="connectBox">
+    <div class="logo">ARWARS</div>
+    <p class="small">ONLINE MULTIPLAYER</p>
+    <input id="nickname" maxlength="16" placeholder="Enter player name">
+    <button class="action" id="connect">CONNECT</button>
+    <button class="action" id="cameraBtn">ENABLE CAMERA</button>
+    <div id="status">Ready to connect</div>
+  </div>
+</div>
 
 <script>
-const $ = id => document.getElementById(id);
+const SERVER="wss://arwars.saic9144.workers.dev/ws";
+let socket=null;
+let myId=null;
+let score=0;
+let energy=100;
+let players=[];
 
-let ws = null;
-let cameraStream = null;
-let myId = null;
-let health = 100;
-let score = 0;
-let energy = 0;
-let charges = 3;
-let scopeOn = false;
+const $=id=>document.getElementById(id);
 
-function status(message){
-  $("status").textContent = message;
-}
+function setStatus(text){$("status").textContent=text}
 
-function updateStats(){
-  $("health").textContent = health;
-  $("score").textContent = score;
-  $("energy").textContent = energy;
-  $("charges").textContent = charges;
-  $("healthFill").style.width = Math.max(0,health) + "%";
-}
+$("connect").onclick=()=>{
+  if(socket && socket.readyState===WebSocket.OPEN)return;
+  const name=$("nickname").value.trim()||"Player";
+  setStatus("Connecting...");
+  socket=new WebSocket(SERVER);
 
-function disconnect(){
-  if(ws){
-    ws.close();
-    ws = null;
-  }
-  $("connectBtn").disabled = false;
-  $("disconnectBtn").disabled = true;
-  status("Disconnected");
-}
-
-$("connectBtn").onclick = () => {
-  const url = $("wsurl").value.trim();
-
-  if(!url.startsWith("wss://")){
-    status("Enter a valid secure WebSocket URL.");
-    return;
-  }
-
-  if(ws && ws.readyState < 2){
-    status("Already connecting.");
-    return;
-  }
-
-  try{
-    ws = new WebSocket(url);
-  }catch(e){
-    status("Could not create connection.");
-    return;
-  }
-
-  status("Connecting...");
-  $("connectBtn").disabled = true;
-
-  ws.onopen = () => {
-    status("Connected. Joining virtual arena...");
-    $("disconnectBtn").disabled = false;
-
-    // Shared virtual test area. No GPS is collected.
-    ws.send(JSON.stringify({
-      type:"update",
-      name:$("nickname").value.trim() || "Player",
-      lat:0,
-      lon:0
+  socket.onopen=()=>{
+    $("connection").textContent="ONLINE";
+    $("connectBox").style.display="none";
+    setStatus("Connected");
+    socket.send(JSON.stringify({
+      type:"update",name:name,lat:0,lon:0
     }));
   };
 
-  ws.onmessage = event => {
+  socket.onmessage=e=>{
     let data;
-    try{data = JSON.parse(event.data)}catch(e){return}
-
-    if(data.type === "welcome"){
-      myId = data.id;
-    }
-
-    if(data.type === "players"){
-      if(data.me){
-        health = data.me.health;
-        score = data.me.score;
-        updateStats();
-      }
-      renderPlayers(data.players || []);
+    try{data=JSON.parse(e.data)}catch{return}
+    if(data.type==="welcome")myId=data.id;
+    if(data.type==="players"){
+      players=data.players||[];
+      renderPlayers();
     }
   };
 
-  ws.onerror = () => status("Connection error. Check Worker deployment.");
-
-  ws.onclose = () => {
-    ws = null;
-    $("connectBtn").disabled = false;
-    $("disconnectBtn").disabled = true;
-    status("Disconnected");
+  socket.onerror=()=>setStatus("Connection error");
+  socket.onclose=()=>{
+    $("connection").textContent="OFFLINE";
+    $("connectBox").style.display="block";
+    setStatus("Disconnected");
   };
 };
 
-$("disconnectBtn").onclick = disconnect;
-
-function renderPlayers(players){
-  const area = $("players");
-  area.replaceChildren();
-
+function renderPlayers(){
+  const list=$("playerList");
+  list.innerHTML="";
   if(!players.length){
-    area.textContent = "No other players connected.";
+    list.textContent="No players connected";
     return;
   }
-
-  players.forEach(player => {
-    const row = document.createElement("div");
-    row.className = "player";
-
-    const label = document.createElement("span");
-    label.textContent =
-      player.name + " · Health " + player.health;
-
-    const button = document.createElement("button");
-    button.textContent = "TAG";
-    button.disabled = charges <= 0;
-
-    button.onclick = () => virtualTag(player.id);
-
-    row.append(label,button);
-    area.append(row);
+  players.forEach(p=>{
+    if(p.id===myId)return;
+    const div=document.createElement("div");
+    div.className="player";
+    div.textContent=(p.name||"Player")+" • ONLINE";
+    list.appendChild(div);
   });
 }
 
-function virtualTag(target){
-  if(!ws || ws.readyState !== WebSocket.OPEN){
-    status("Connect first.");
-    return;
-  }
-
-  if(charges <= 0){
-    status("No virtual tag charges left.");
-    return;
-  }
-
-  charges--;
-  updateStats();
-
-  ws.send(JSON.stringify({
-    type:"tag",
-    target:target
-  }));
-}
-
-$("tagBtn").onclick = () => {
-  status("Select a connected player and use their TAG button.");
-};
-
-$("cameraBtn").onclick = async () => {
+$("cameraBtn").onclick=async()=>{
   try{
-    if(!navigator.mediaDevices?.getUserMedia){
-      throw new Error("Camera API unavailable");
-    }
-
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:"environment"},
-      audio:false
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"environment"},audio:false
     });
-
-    $("cameraVideo").srcObject = cameraStream;
-    $("cameraStatus").textContent = "Camera is active.";
-  }catch(error){
-    $("cameraStatus").textContent =
-      "Camera permission denied or camera unavailable.";
-  }
+    $("camera").srcObject=stream;
+    setStatus("Camera enabled. Preview stays local.");
+  }catch(e){setStatus("Camera permission unavailable");}
 };
 
-function stopCamera(){
-  if(cameraStream){
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
+$("fire").onclick=()=>{
+  if(energy<10){
+    showMessage("ENERGY LOW!");
+    return;
   }
-  $("cameraVideo").srcObject = null;
-  $("cameraStatus").textContent = "Camera stopped.";
+  energy-=10;
+  score+=5;
+  $("energy").textContent="ENERGY: "+energy+"%";
+  $("score").textContent=score;
+  const pulse=$("pulse");
+  pulse.classList.remove("active");
+  void pulse.offsetWidth;
+  pulse.classList.add("active");
+  showMessage("ENERGY PULSE!");
+};
+
+$("collect").onclick=()=>{
+  energy=Math.min(100,energy+20);
+  score+=10;
+  $("energy").textContent="ENERGY: "+energy+"%";
+  $("score").textContent=score;
+  showMessage("+ ENERGY COLLECTED");
+};
+
+let scopeOn=false;
+$("scope").onclick=()=>{
+  scopeOn=!scopeOn;
+  $("center").style.width=scopeOn?"110px":"55px";
+  $("center").style.height=scopeOn?"110px":"55px";
+  $("scope").textContent=scopeOn?"SCOPE OFF":"SCOPE";
+};
+
+function showMessage(text){
+  $("message").textContent=text;
+  $("message").style.opacity=1;
+  clearTimeout(window.messageTimer);
+  window.messageTimer=setTimeout(()=>$("message").style.opacity=0,900);
 }
 
-$("stopCameraBtn").onclick = stopCamera;
-
-$("scopeBtn").onclick = () => {
-  scopeOn = !scopeOn;
-  document.body.classList.toggle("scope",scopeOn);
-  $("scopeBtn").textContent = scopeOn ? "NORMAL VIEW" : "SCOPE VIEW";
-};
-
-$("fullscreenBtn").onclick = async () => {
-  try{
-    if(!document.fullscreenElement){
-      await document.documentElement.requestFullscreen();
-    }else{
-      await document.exitFullscreen();
-    }
-  }catch(e){
-    status("Fullscreen is not supported in this browser.");
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden && socket && socket.readyState===WebSocket.OPEN){
+    socket.close();
   }
-};
-
-$("landscapeBtn").onclick = async () => {
-  try{
-    if(screen.orientation?.lock){
-      await screen.orientation.lock("landscape");
-      status("Landscape mode requested.");
-    }else{
-      status("Rotate your phone sideways to use landscape.");
-    }
-  }catch(e){
-    status("Rotate your phone sideways for landscape mode.");
-  }
-};
-
-document.querySelectorAll(".collectBtn").forEach(button => {
-  button.onclick = () => {
-    const amount = Number(button.dataset.energy);
-    energy += amount;
-    button.disabled = true;
-    button.textContent = "COLLECTED";
-    $("lootStatus").textContent = "+" + amount + " energy collected!";
-    updateStats();
-  };
 });
-
-updateStats();
 </script>
 </body>
 </html>
