@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Light Tag AR</title>
+<meta name="theme-color" content="#101827">
+<title>ARWARS</title>
 
 <style>
 * {
@@ -12,39 +13,46 @@
 }
 
 body {
+  margin: 0;
+  padding: 18px;
   font-family: system-ui, sans-serif;
   background: #101827;
   color: white;
-  padding: 18px;
-  margin: 0;
 }
 
 main {
-  max-width: 560px;
+  max-width: 600px;
   margin: auto;
 }
 
 h1 {
   color: #75e0c1;
+  font-size: 38px;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #d5e0ed;
+  font-size: 17px;
 }
 
 .card {
   background: #1d2a3d;
-  padding: 14px;
-  border-radius: 14px;
-  margin: 12px 0;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 16px 0;
 }
 
 input, button {
-  font: inherit;
-  padding: 12px;
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
   border: 0;
-  border-radius: 9px;
-  margin: 5px 0;
+  border-radius: 10px;
+  font: inherit;
 }
 
 input {
-  width: 100%;
   background: #e8eef5;
   color: #101827;
 }
@@ -57,18 +65,13 @@ button {
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
+  cursor: not-allowed;
 }
 
-video {
-  width: 100%;
-  border-radius: 12px;
-  background: black;
-  margin-top: 10px;
-}
-
-small {
-  color: #aebdce;
+.secondary {
+  background: #477e7c;
+  color: white;
 }
 
 #status {
@@ -76,119 +79,154 @@ small {
   overflow-wrap: anywhere;
 }
 
+.camera-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.camera-header h3 {
+  margin: 0;
+}
+
+#fullscreen {
+  width: auto;
+  white-space: nowrap;
+  padding: 10px 12px;
+}
+
+video {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  max-height: 65vh;
+  object-fit: cover;
+  background: black;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+video:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  background: black;
+  border-radius: 0;
+}
+
+.health-track {
+  width: 100%;
+  height: 15px;
+  background: #39475a;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#healthFill {
+  height: 100%;
+  width: 100%;
+  background: #75e0c1;
+  transition: width .2s;
+}
+
 .player {
   background: #263850;
   padding: 12px;
-  border-radius: 10px;
   margin: 10px 0;
+  border-radius: 10px;
 }
 
+small {
+  color: #aebdce;
+}
 </style>
 </head>
 
 <body>
-
 <main>
 
-<h1>Light Tag AR</h1>
-
-<p>
-Opt-in virtual tagging demo.
-Only play with people who knowingly agree.
-</p>
+<h1>ARWARS</h1>
+<p class="subtitle">Ready to play? Enter the virtual arena.</p>
 
 <div class="card">
+  <h3>Multiplayer Connection</h3>
 
-<h3>Multiplayer Connection</h3>
+  <input
+    id="url"
+    type="url"
+    value="wss://arwars.saic9144.workers.dev/ws"
+    placeholder="WebSocket URL"
+  >
 
-<input
-id="url"
-type="url"
-placeholder="wss://arwars.saic9144.workers.dev/ws"
->
+  <input
+    id="name"
+    maxlength="16"
+    placeholder="Enter nickname"
+  >
 
-<input
-id="name"
-maxlength="16"
-placeholder="Nickname"
->
+  <button id="connect">Connect</button>
+  <button id="disconnect" class="secondary" disabled>
+    Disconnect
+  </button>
 
-<button id="connect">Connect</button>
-<button id="disconnect" disabled>Disconnect</button>
-
-<p id="status">Not connected</p>
-
+  <p id="status">Not connected</p>
 </div>
 
 <div class="card">
+  <div class="camera-header">
+    <h3>Camera Preview</h3>
+    <button id="fullscreen">⛶ Full Screen</button>
+  </div>
 
-<h3>Camera Preview</h3>
+  <button id="camera">Enable Camera</button>
+  <button id="stopCamera" class="secondary">Stop Camera</button>
 
-<button id="camera">Enable Camera</button>
-<button id="stopCamera">Stop Camera</button>
+  <video id="video" autoplay muted playsinline></video>
 
-<video
-id="video"
-autoplay
-muted
-playsinline
-></video>
-
-<small>
-Camera preview stays on this device.
-It is not streamed.
-</small>
-
+  <small>
+    Camera preview stays on this device. It is not streamed to other players.
+  </small>
 </div>
 
 <div class="card">
+  <h3>Player Statistics</h3>
 
-<h3>Player Statistics</h3>
+  <p>Health: <b id="health">100</b></p>
+  <div class="health-track">
+    <div id="healthFill"></div>
+  </div>
 
-<p>
-Health: <b id="health">100</b>
-</p>
-
-<p>
-Score: <b id="score">0</b>
-</p>
-
+  <p>Score: <b id="score">0</b></p>
 </div>
 
 <div class="card">
-
-<h3>Nearby Opted-in Players</h3>
-
-<div id="players">
-No players yet.
-</div>
-
+  <h3>Nearby Opted-in Players</h3>
+  <div id="players">No players yet.</div>
 </div>
 
 </main>
 
 <script>
-
 const $ = id => document.getElementById(id);
 
 let ws = null;
-let watch = null;
 let cameraStream = null;
 
 function setStatus(message) {
   $("status").textContent = message;
 }
 
-function stopLocation() {
-  if (watch !== null) {
-    navigator.geolocation.clearWatch(watch);
-    watch = null;
-  }
+function updateStats(me) {
+  const health = Math.max(0, Math.min(100, Number(me.health) || 0));
+
+  $("health").textContent = health;
+  $("healthFill").style.width = health + "%";
+  $("score").textContent = Number(me.score) || 0;
 }
 
 function disconnect() {
-  stopLocation();
-
   if (ws) {
     ws.close();
     ws = null;
@@ -196,21 +234,14 @@ function disconnect() {
 
   $("connect").disabled = false;
   $("disconnect").disabled = true;
-
   setStatus("Disconnected");
 }
 
 $("connect").onclick = () => {
-
   const url = $("url").value.trim();
 
   if (!url.startsWith("wss://")) {
     setStatus("Enter a valid wss:// URL");
-    return;
-  }
-
-  if (!navigator.geolocation) {
-    setStatus("Location unavailable");
     return;
   }
 
@@ -226,76 +257,50 @@ $("connect").onclick = () => {
     return;
   }
 
+  $("connect").disabled = true;
   setStatus("Connecting...");
 
-  $("connect").disabled = true;
-
   ws.onopen = () => {
-
-    setStatus("Connected. Requesting location permission...");
-
     $("disconnect").disabled = false;
+    setStatus("Connected. Joining virtual test area...");
 
-    watch = navigator.geolocation.watchPosition(
-
-      pos => {
-
-        if (ws && ws.readyState === WebSocket.OPEN) {
-
-          ws.send(JSON.stringify({
-            type: "update",
-            name: $("name").value.trim() || "Player",
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude
-          }));
-
-          setStatus("Connected · Location updated");
-
-        }
-
-      },
-
-      error => {
-        setStatus("Location permission or GPS unavailable");
-      },
-
-      {
-        enableHighAccuracy: false,
-        maximumAge: 15000,
-        timeout: 15000
-      }
-
-    );
-
+    // Virtual test coordinates only.
+    // No real GPS location is collected or transmitted.
+    ws.send(JSON.stringify({
+      type: "update",
+      name: $("name").value.trim() || "Player",
+      lat: 0,
+      lon: 0
+    }));
   };
 
   ws.onmessage = event => {
-
-    let d;
+    let data;
 
     try {
-      d = JSON.parse(event.data);
+      data = JSON.parse(event.data);
     } catch {
       return;
     }
 
-    if (d.type === "welcome") {
-      console.log("Player ID:", d.id);
+    if (data.type === "welcome") {
+      setStatus("Connected · Player joined");
     }
 
-    if (d.type === "players") {
-
-      $("health").textContent = d.me.health;
-      $("score").textContent = d.me.score;
+    // Current Worker broadcasts type: "state"
+    if (data.type === "state" || data.type === "players") {
+      if (data.me) updateStats(data.me);
 
       $("players").replaceChildren();
 
-      if (!d.players.length) {
-        $("players").textContent = "No nearby players.";
+      const list = Array.isArray(data.players) ? data.players : [];
+
+      if (!list.length) {
+        $("players").textContent = "No other players yet.";
+        return;
       }
 
-      for (const p of d.players) {
-
+      for (const player of list) {
         const row = document.createElement("div");
         const label = document.createElement("p");
         const button = document.createElement("button");
@@ -303,90 +308,99 @@ $("connect").onclick = () => {
         row.className = "player";
 
         label.textContent =
-          `${p.name} · Health ${p.health} · Score ${p.score}`;
+          `${player.name} · Health ${player.health} · Score ${player.score}`;
 
         button.textContent = "Virtual Tag";
 
         button.onclick = () => {
-
           if (ws && ws.readyState === WebSocket.OPEN) {
-
             ws.send(JSON.stringify({
               type: "tag",
-              target: p.id
+              target: player.id
             }));
-
           }
-
         };
 
         row.append(label, button);
-
         $("players").append(row);
-
       }
-
     }
-
   };
 
   ws.onerror = () => {
-    setStatus("Connection error. Check Worker URL.");
+    setStatus("Connection error. Check Worker deployment.");
   };
 
   ws.onclose = () => {
-
-    stopLocation();
-
     ws = null;
-
     $("connect").disabled = false;
     $("disconnect").disabled = true;
-
     setStatus("Disconnected");
-
   };
-
 };
 
 $("disconnect").onclick = disconnect;
 
 $("camera").onclick = async () => {
-
   try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus("Camera is not supported here.");
+      return;
+    }
 
-    cameraStream =
-      await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "environment"
-        },
-        audio: false
-      });
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
 
     $("video").srcObject = cameraStream;
-
+    setStatus("Camera enabled");
   } catch {
-
-    setStatus("Camera permission not granted");
-
+    setStatus("Camera permission denied or unavailable");
   }
-
 };
 
 $("stopCamera").onclick = () => {
-
   if (cameraStream) {
-
     cameraStream.getTracks().forEach(track => track.stop());
-
     cameraStream = null;
-
-    $("video").srcObject = null;
-
   }
 
+  $("video").srcObject = null;
 };
 
+$("fullscreen").onclick = async () => {
+  const video = $("video");
+
+  try {
+    if (!document.fullscreenElement) {
+      if (video.requestFullscreen) {
+        await video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      } else {
+        setStatus("Full screen is not supported.");
+      }
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch {
+    setStatus("Could not open full screen.");
+  }
+};
+
+document.addEventListener("fullscreenchange", () => {
+  $("fullscreen").textContent =
+    document.fullscreenElement
+      ? "✕ Exit Full Screen"
+      : "⛶ Full Screen";
+});
+
+window.addEventListener("beforeunload", () => {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+  }
+});
 </script>
 
 </body>
