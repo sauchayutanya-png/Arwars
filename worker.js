@@ -6,22 +6,22 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Multiplayer WebSocket connection
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
-        return new Response("WebSocket required", { status: 426 });
+        return new Response("WebSocket required", {
+          status: 426
+        });
       }
 
       const id = env.GAME_ROOM.idFromName("public-world");
-      return env.GAME_ROOM.get(id).fetch(request);
+      const room = env.GAME_ROOM.get(id);
+
+      return room.fetch(request);
     }
 
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      const assetUrl = new URL(request.url);
-      assetUrl.pathname = "/index.html";
-      return env.ASSETS.fetch(new Request(assetUrl, request));
-    }
-
-    return new Response("Not found", { status: 404 });
+    // Serve website files through Cloudflare Assets
+    return env.ASSETS.fetch(request);
   }
 };
 
@@ -38,6 +38,7 @@ export class GameRoom {
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
+
     server.accept();
 
     const id = crypto.randomUUID();
@@ -54,14 +55,22 @@ export class GameRoom {
 
     this.sockets.set(id, server);
 
-    server.send(JSON.stringify({ type: "welcome", id }));
+    server.send(JSON.stringify({
+      type: "welcome",
+      id
+    }));
 
     server.addEventListener("message", event => {
-      this.message(id, event.data);
+      this.handleMessage(id, event.data);
     });
 
-    server.addEventListener("close", () => this.remove(id));
-    server.addEventListener("error", () => this.remove(id));
+    server.addEventListener("close", () => {
+      this.removePlayer(id);
+    });
+
+    server.addEventListener("error", () => {
+      this.removePlayer(id);
+    });
 
     this.broadcast();
 
@@ -71,7 +80,7 @@ export class GameRoom {
     });
   }
 
-  remove(id) {
+  removePlayer(id) {
     this.players.delete(id);
     this.sockets.delete(id);
     this.cooldowns.delete(id);
@@ -82,7 +91,9 @@ export class GameRoom {
     if (
       a.lat === null || b.lat === null ||
       a.lon === null || b.lon === null
-    ) return Infinity;
+    ) {
+      return Infinity;
+    }
 
     const rad = Math.PI / 180;
     const dLat = (b.lat - a.lat) * rad;
@@ -98,7 +109,7 @@ export class GameRoom {
       Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
   }
 
-  message(id, raw) {
+  handleMessage(id, raw) {
     let data;
 
     try {
@@ -119,7 +130,9 @@ export class GameRoom {
         !Number.isFinite(lon) ||
         Math.abs(lat) > 90 ||
         Math.abs(lon) > 180
-      ) return;
+      ) {
+        return;
+      }
 
       player.name = String(data.name || "Player")
         .replace(/[<>]/g, "")
@@ -152,12 +165,17 @@ export class GameRoom {
   broadcast() {
     const now = Date.now();
 
+    // Remove inactive players first
     for (const [id, player] of this.players) {
       if (now - player.lastSeen > 60000) {
-        this.remove(id);
-        continue;
+        this.players.delete(id);
+        this.sockets.delete(id);
+        this.cooldowns.delete(id);
       }
+    }
 
+    // Send nearby player information
+    for (const [id, player] of this.players) {
       const nearby = [];
 
       for (const other of this.players.values()) {
@@ -187,7 +205,9 @@ export class GameRoom {
             players: nearby
           }));
         } catch {
-          this.remove(id);
+          this.players.delete(id);
+          this.sockets.delete(id);
+          this.cooldowns.delete(id);
         }
       }
     }
