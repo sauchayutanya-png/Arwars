@@ -21,9 +21,15 @@ header{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-cont
 .player{padding:6px 0;border-bottom:1px solid #ffffff22}
 #center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:55px;height:55px;border:1px solid #7beaff88;border-radius:50%;display:grid;place-items:center;color:#8ff5ff;font-size:25px}
 #center:after{content:"";width:5px;height:5px;background:#fff;border-radius:50%;box-shadow:0 0 12px #00eaff}
-#blaster{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:190px;height:135px;z-index:4;filter:drop-shadow(0 0 15px #00cfff)}
-#blaster svg{width:100%;height:100%}
-#fire{position:absolute;right:20px;bottom:35px;width:112px;height:112px;border-radius:50%;border:3px solid #8ff8ff;background:radial-gradient(circle,#167c91,#092c3b 70%);color:white;font-size:20px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 20px #00dfff, inset 0 0 18px #00cfff;z-index:5}
+#blaster{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:min(48vw,280px);height:155px;z-index:4;filter:drop-shadow(0 0 15px #00cfff);pointer-events:none}
+#weaponCanvas{width:100%;height:100%;display:block}
+#modelStatus{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:10px;color:#9af5ff;white-space:nowrap;text-shadow:0 1px 4px #000}
+#modelOpen{position:absolute;left:15px;bottom:165px;z-index:5;background:#102c3a;color:#9af5ff;border:1px solid #58d9ee;border-radius:10px;padding:10px}
+#modelPanel{display:none;position:absolute;inset:7% 4%;z-index:12;background:#07131cf5;border:1px solid #58d9ee;border-radius:14px;padding:12px;box-shadow:0 0 35px #00cfff55}
+#modelPanel.open{display:block}
+#collectionCanvas{width:100%;height:calc(100% - 85px);display:block;touch-action:none}
+#modelClose{float:right;background:#163442;color:white;border:1px solid #58d9ee;border-radius:8px;padding:9px 13px}
+#fire{position:absolute;right:20px;bottom:35px;width:112px;height:112px;border-radius:50%;border:3px solid #8ff8ff;background:radial-gradient(circle,#167c91,#092c3b 70%);color:white;font-size:20px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 20px #00dfff,inset 0 0 18px #00cfff;z-index:5}
 #fire:active{transform:scale(.92);background:#21a9c3}
 #scope{position:absolute;left:20px;bottom:48px;z-index:5;background:#0a2633;color:#9af5ff;border:1px solid #58d9ee;border-radius:10px;padding:14px}
 #collect{position:absolute;left:20px;bottom:105px;z-index:5;background:#102c23;color:#8cffbd;border:1px solid #5be69a;border-radius:10px;padding:10px}
@@ -36,74 +42,67 @@ input{width:100%;padding:12px;margin:7px 0;background:#10232d;color:white;border
 #pulse.active{animation:pulse .65s ease-out}
 @keyframes pulse{0%{width:20px;height:20px;opacity:1;box-shadow:0 0 20px #00eaff}100%{width:85vw;height:85vw;opacity:0;box-shadow:0 0 50px #00eaff}}
 #bottomInfo{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#8baab3;z-index:3;white-space:nowrap}
-@media(orientation:portrait){#blaster{bottom:95px;width:160px}#fire{width:95px;height:95px;right:13px}#players{width:125px}}
+@media(orientation:portrait){
+#blaster{bottom:95px;width:48vw;height:145px}
+#fire{width:95px;height:95px;right:13px}
+#players{width:125px}
+}
 </style>
 </head>
 <body>
 <div id="game">
-  <video id="camera" autoplay muted playsinline></video>
-  <div class="overlay"></div>
+<video id="camera" autoplay muted playsinline></video>
+<div class="overlay"></div>
 
-  <header>
-    <div class="logo">ARWARS</div>
-    <div class="panel small" id="connection">OFFLINE</div>
-  </header>
+<header>
+<div class="logo">ARWARS</div>
+<div class="panel small" id="connection">OFFLINE</div>
+</header>
 
-  <div id="stats" class="panel">
-    <div class="small">PLAYER STATUS</div>
-    <div>HEALTH: <b id="health">100</b></div>
-    <div>SCORE: <b id="score">0</b></div>
-    <div class="small" id="energy">ENERGY: 100%</div>
-  </div>
+<div id="stats" class="panel">
+<div class="small">PLAYER STATUS</div>
+<div>HEALTH: <b id="health">100</b></div>
+<div>SCORE: <b id="score">0</b></div>
+<div class="small" id="energy">ENERGY: 100%</div>
+</div>
 
-  <div id="players" class="panel">
-    <b>PLAYERS ONLINE</b>
-    <div id="playerList">No players connected</div>
-  </div>
+<div id="players" class="panel">
+<b>PLAYERS ONLINE</b>
+<div id="playerList">No players connected</div>
+</div>
 
-  <div id="center">+</div>
-  <div id="pulse"></div>
-  <div id="message">ENERGY PULSE!</div>
+<div id="center">+</div>
+<div id="pulse"></div>
+<div id="message">ENERGY PULSE!</div>
 
-  <div id="blaster">
-    <svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="metal" x2="1" y2="1">
-          <stop stop-color="#b5faff"/>
-          <stop offset=".4" stop-color="#276879"/>
-          <stop offset="1" stop-color="#101b2a"/>
-        </linearGradient>
-        <linearGradient id="glow">
-          <stop stop-color="#d8ffff"/>
-          <stop offset="1" stop-color="#00bce8"/>
-        </linearGradient>
-      </defs>
-      <path d="M65 42 L180 42 L210 55 L210 82 L180 92 L65 92 Z" fill="url(#metal)" stroke="#8df5ff" stroke-width="3"/>
-      <path d="M85 48 L170 48 L170 57 L85 57 Z" fill="#071923"/>
-      <path d="M95 93 L145 93 L158 145 L108 145 Z" fill="#172b3b" stroke="#60eaff" stroke-width="3"/>
-      <path d="M105 100 L140 100 L145 130 L113 130 Z" fill="#087a91"/>
-      <path d="M180 51 L210 58 L210 78 L180 85 Z" fill="#071b27" stroke="#76f4ff" stroke-width="2"/>
-      <circle cx="195" cy="68" r="8" fill="url(#glow)"/>
-      <path d="M65 50 L25 58 L25 82 L65 90 Z" fill="#203b4d" stroke="#65eaff" stroke-width="3"/>
-      <path d="M35 62 L58 62 L58 78 L35 78 Z" fill="#00d9ff"/>
-      <path d="M80 42 L80 30 L155 30 L155 42" fill="#1b3344" stroke="#6cefff" stroke-width="2"/>
-      <circle cx="117" cy="36" r="5" fill="#80ffff"/>
-    </svg>
-  </div>
+<div id="blaster">
+<canvas id="weaponCanvas"></canvas>
+<div id="modelStatus">LOADING 3D MODEL...</div>
+</div>
 
-  <button id="scope">SCOPE</button>
-  <button id="collect">+ COLLECT</button>
-  <button id="fire">FIRE</button>
-  <div id="bottomInfo">ARCADE MODE • CAMERA STAYS ON YOUR DEVICE</div>
+<button id="modelOpen">3D MODELS</button>
+<button id="scope">SCOPE</button>
+<button id="collect">+ COLLECT</button>
+<button id="fire">FIRE</button>
 
-  <div id="connectBox">
-    <div class="logo">ARWARS</div>
-    <p class="small">ONLINE MULTIPLAYER</p>
-    <input id="nickname" maxlength="16" placeholder="Enter player name">
-    <button class="action" id="connect">CONNECT</button>
-    <button class="action" id="cameraBtn">ENABLE CAMERA</button>
-    <div id="status">Ready to connect</div>
-  </div>
+<div id="bottomInfo">ARCADE MODE • CAMERA STAYS ON YOUR DEVICE</div>
+
+<div id="modelPanel">
+<button id="modelClose">CLOSE</button>
+<b>3D MODEL COLLECTION</b>
+<div class="small">Drag to rotate • Pinch to zoom</div>
+<canvas id="collectionCanvas"></canvas>
+<div class="small" id="collectionStatus">Loading model pack...</div>
+</div>
+
+<div id="connectBox">
+<div class="logo">ARWARS</div>
+<p class="small">ONLINE MULTIPLAYER</p>
+<input id="nickname" maxlength="16" placeholder="Enter player name">
+<button class="action" id="connect">CONNECT</button>
+<button class="action" id="cameraBtn">ENABLE CAMERA</button>
+<div id="status">Ready to connect</div>
+</div>
 </div>
 
 <script>
@@ -115,112 +114,214 @@ let energy=100;
 let players=[];
 
 const $=id=>document.getElementById(id);
-
 function setStatus(text){$("status").textContent=text}
 
 $("connect").onclick=()=>{
-  if(socket && socket.readyState===WebSocket.OPEN)return;
-  const name=$("nickname").value.trim()||"Player";
-  setStatus("Connecting...");
-  socket=new WebSocket(SERVER);
+if(socket&&socket.readyState===WebSocket.OPEN)return;
+const name=$("nickname").value.trim()||"Player";
+setStatus("Connecting...");
+socket=new WebSocket(SERVER);
 
-  socket.onopen=()=>{
-    $("connection").textContent="ONLINE";
-    $("connectBox").style.display="none";
-    setStatus("Connected");
-    socket.send(JSON.stringify({
-      type:"update",name:name,lat:0,lon:0
-    }));
-  };
+socket.onopen=()=>{
+$("connection").textContent="ONLINE";
+$("connectBox").style.display="none";
+setStatus("Connected");
+socket.send(JSON.stringify({type:"update",name:name,lat:0,lon:0}));
+};
 
-  socket.onmessage=e=>{
-    let data;
-    try{data=JSON.parse(e.data)}catch{return}
-    if(data.type==="welcome")myId=data.id;
-    if(data.type==="players"){
-      players=data.players||[];
-      renderPlayers();
-    }
-  };
+socket.onmessage=e=>{
+let data;
+try{data=JSON.parse(e.data)}catch{return}
+if(data.type==="welcome")myId=data.id;
+if(data.type==="players"){
+players=data.players||[];
+renderPlayers();
+}
+};
 
-  socket.onerror=()=>setStatus("Connection error");
-  socket.onclose=()=>{
-    $("connection").textContent="OFFLINE";
-    $("connectBox").style.display="block";
-    setStatus("Disconnected");
-  };
+socket.onerror=()=>setStatus("Connection error");
+socket.onclose=()=>{
+$("connection").textContent="OFFLINE";
+$("connectBox").style.display="block";
+setStatus("Disconnected");
+};
 };
 
 function renderPlayers(){
-  const list=$("playerList");
-  list.innerHTML="";
-  if(!players.length){
-    list.textContent="No players connected";
-    return;
-  }
-  players.forEach(p=>{
-    if(p.id===myId)return;
-    const div=document.createElement("div");
-    div.className="player";
-    div.textContent=(p.name||"Player")+" • ONLINE";
-    list.appendChild(div);
-  });
+const list=$("playerList");
+list.innerHTML="";
+if(!players.length){
+list.textContent="No players connected";
+return;
+}
+players.forEach(p=>{
+if(p.id===myId)return;
+const div=document.createElement("div");
+div.className="player";
+div.textContent=(p.name||"Player")+" • ONLINE";
+list.appendChild(div);
+});
 }
 
 $("cameraBtn").onclick=async()=>{
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:"environment"},audio:false
-    });
-    $("camera").srcObject=stream;
-    setStatus("Camera enabled. Preview stays local.");
-  }catch(e){setStatus("Camera permission unavailable");}
+try{
+const stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"environment"},audio:false
+});
+$("camera").srcObject=stream;
+setStatus("Camera enabled. Preview stays local.");
+}catch(e){setStatus("Camera permission unavailable");}
 };
 
 $("fire").onclick=()=>{
-  if(energy<10){
-    showMessage("ENERGY LOW!");
-    return;
-  }
-  energy-=10;
-  score+=5;
-  $("energy").textContent="ENERGY: "+energy+"%";
-  $("score").textContent=score;
-  const pulse=$("pulse");
-  pulse.classList.remove("active");
-  void pulse.offsetWidth;
-  pulse.classList.add("active");
-  showMessage("ENERGY PULSE!");
+if(energy<10){
+showMessage("ENERGY LOW!");
+return;
+}
+energy-=10;
+score+=5;
+$("energy").textContent="ENERGY: "+energy+"%";
+$("score").textContent=score;
+const pulse=$("pulse");
+pulse.classList.remove("active");
+void pulse.offsetWidth;
+pulse.classList.add("active");
+showMessage("ENERGY PULSE!");
 };
 
 $("collect").onclick=()=>{
-  energy=Math.min(100,energy+20);
-  score+=10;
-  $("energy").textContent="ENERGY: "+energy+"%";
-  $("score").textContent=score;
-  showMessage("+ ENERGY COLLECTED");
+energy=Math.min(100,energy+20);
+score+=10;
+$("energy").textContent="ENERGY: "+energy+"%";
+$("score").textContent=score;
+showMessage("+ ENERGY COLLECTED");
 };
 
 let scopeOn=false;
 $("scope").onclick=()=>{
-  scopeOn=!scopeOn;
-  $("center").style.width=scopeOn?"110px":"55px";
-  $("center").style.height=scopeOn?"110px":"55px";
-  $("scope").textContent=scopeOn?"SCOPE OFF":"SCOPE";
+scopeOn=!scopeOn;
+$("center").style.width=scopeOn?"110px":"55px";
+$("center").style.height=scopeOn?"110px":"55px";
+$("scope").textContent=scopeOn?"SCOPE OFF":"SCOPE";
 };
 
 function showMessage(text){
-  $("message").textContent=text;
-  $("message").style.opacity=1;
-  clearTimeout(window.messageTimer);
-  window.messageTimer=setTimeout(()=>$("message").style.opacity=0,900);
+$("message").textContent=text;
+$("message").style.opacity=1;
+clearTimeout(window.messageTimer);
+window.messageTimer=setTimeout(()=>$("message").style.opacity=0,900);
 }
 
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden && socket && socket.readyState===WebSocket.OPEN){
-    socket.close();
-  }
+if(document.hidden&&socket&&socket.readyState===WebSocket.OPEN){
+socket.close();
+}
 });
+</script>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+import {OrbitControls} from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+
+const MODEL_URL="./weapons_pack_lowpoly_pro.glb";
+let modelScene=null;
+const viewers=[];
+
+function createViewer(canvas){
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.01,10000);
+scene.add(new THREE.HemisphereLight(0xd8faff,0x172638,2));
+const light=new THREE.DirectionalLight(0xffffff,2.5);
+light.position.set(4,6,5);
+scene.add(light);
+const rim=new THREE.DirectionalLight(0x32dfff,1.5);
+rim.position.set(-4,2,-4);
+scene.add(rim);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.autoRotate=true;
+controls.autoRotateSpeed=.8;
+controls.enablePan=false;
+
+const viewer={renderer,scene,camera,controls,canvas};
+viewers.push(viewer);
+return viewer;
+}
+
+function prepareModel(source,viewer){
+const clone=source.clone(true);
+const box=new THREE.Box3().setFromObject(clone);
+if(box.isEmpty())return;
+
+const center=box.getCenter(new THREE.Vector3());
+const size=box.getSize(new THREE.Vector3());
+const maxDim=Math.max(size.x,size.y,size.z)||1;
+
+clone.position.sub(center);
+clone.scale.multiplyScalar(3/maxDim);
+viewer.scene.add(clone);
+
+viewer.camera.position.set(3.5,2.2,4.5);
+viewer.camera.near=.01;
+viewer.camera.far=1000;
+viewer.camera.updateProjectionMatrix();
+viewer.controls.target.set(0,0,0);
+viewer.controls.update();
+}
+
+const small=createViewer($("weaponCanvas"));
+const large=createViewer($("collectionCanvas"));
+
+function resize(viewer){
+const width=viewer.canvas.clientWidth;
+const height=viewer.canvas.clientHeight;
+if(!width||!height)return;
+viewer.renderer.setSize(width,height,false);
+viewer.camera.aspect=width/height;
+viewer.camera.updateProjectionMatrix();
+}
+
+function animate(){
+requestAnimationFrame(animate);
+viewers.forEach(viewer=>{
+resize(viewer);
+viewer.controls.update();
+viewer.renderer.render(viewer.scene,viewer.camera);
+});
+}
+animate();
+
+const loader=new GLTFLoader();
+loader.load(
+MODEL_URL,
+gltf=>{
+modelScene=gltf.scene;
+prepareModel(modelScene,small);
+prepareModel(modelScene,large);
+$("modelStatus").textContent="3D MODEL LOADED";
+$("collectionStatus").textContent="Model pack loaded successfully";
+},
+undefined,
+error=>{
+console.error("GLB loading error:",error);
+$("modelStatus").textContent="MODEL LOAD ERROR";
+$("collectionStatus").textContent="Check GLB file and network connection";
+}
+);
+
+$("modelOpen").onclick=()=>{
+$("modelPanel").classList.add("open");
+resize(large);
+};
+$("modelClose").onclick=()=>{
+$("modelPanel").classList.remove("open");
+};
 </script>
 </body>
 </html>
